@@ -1,7 +1,7 @@
 using System.Text.Json;
 namespace Venly.Marketplace.Helper;
 /// <summary>
-/// The typed client for Eventspaces MarketplaceService's internal surface, used by Payments. Marketplace owns bookings;
+/// The typed client for Eventspaces MarketplaceService's internal surface, used by Payments and IdentityService. Marketplace owns bookings;
 /// Payments asks it what is owed and tells it what was paid, and never reads its tables (DBD 8).
 /// </summary>
 public interface IMarketplaceClient
@@ -12,7 +12,11 @@ public interface IMarketplaceClient
     Task<VenueInfo?> GetVenueAsync(string venueId, CancellationToken ct);
     /// <summary>Events after a sequence. Null when Marketplace cannot answer: the caller keeps its place and asks again.</summary>
     Task<IReadOnlyList<MarketplaceEvent>?> ReadEventsAsync(long after, int take, string? prefix, CancellationToken ct);
+    /// <summary>A person's bookings still to happen (held, booked, paid or disputed). Null when Marketplace cannot answer:
+    /// the caller must not act as if there were none (IdentityService refuses to close the account).</summary>
+    Task<Commitments?> GetCommitmentsAsync(string userId, CancellationToken ct);
 }
+public record Commitments(IReadOnlyList<string> OpenBookingIds);
 public record BookingInfo(
     string BookingId, string VenueId, string SpaceId, string OrganiserUserId, string EventDate, string State, string Mode,
     long TotalKobo, long FeeKobo, long DepositKobo, long PaidKobo, long SubtotalKobo, long TaxKobo, string? CancelledBy, string? OrganisationId,

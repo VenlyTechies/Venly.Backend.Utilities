@@ -28,6 +28,7 @@
     <ProjectReference Include="..\Venly.Wallet.Helper\Venly.Wallet.Helper.csproj" />
     <ProjectReference Include="..\Venly.Rails.Helper\Venly.Rails.Helper.csproj" />
     <ProjectReference Include="..\Venly.Audit.Helper\Venly.Audit.Helper.csproj" />
+    <ProjectReference Include="..\Venly.Marketplace.Helper\Venly.Marketplace.Helper.csproj" />
   </ItemGroup>
 
   <ItemGroup>

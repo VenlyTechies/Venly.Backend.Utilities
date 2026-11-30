@@ -86,6 +86,25 @@ public sealed class MarketplaceClient(HttpClient http, IOptions<MarketplaceClien
             return null;
         }
     }
+    public async Task<Commitments?> GetCommitmentsAsync(string userId, CancellationToken ct)
+    {
+        try
+        {
+            using var response = await SignedHttp.SendAsync(http, HttpMethod.Get, $"/internal/users/{Uri.EscapeDataString(userId)}/commitments", null, Secret, ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogWarning("MarketplaceService answered {Status} to a commitments lookup.", (int)response.StatusCode);
+                return null;
+            }
+            var commitments = Data(await response.Content.ReadAsStringAsync(ct))?.Deserialize<Commitments>(Json);
+            return commitments?.OpenBookingIds is null ? null : commitments;
+        }
+        catch (Exception ex) when (IsTransient(ex, ct))
+        {
+            logger.LogWarning(ex, "Looking up a person's commitments at MarketplaceService failed.");
+            return null;
+        }
+    }
     private static JsonElement? Data(string body)
     {
         using var doc = JsonDocument.Parse(body);
