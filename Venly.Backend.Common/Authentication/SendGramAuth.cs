@@ -48,6 +48,11 @@ public static class SendGramAuth
     public const string CustomerPrincipal = "customer";
     /// <summary>An Eventspaces person. See AuthService's SendGramClaimTypes.PrincipalTypeEventspacesUser.</summary>
     public const string EventspacesUserPrincipal = "eventspaces_user";
+    /// <summary>
+    /// An Eventspaces back-office staff member, whose account lives in Eventspaces' IdentityService. Deliberately not
+    /// <see cref="StaffPrincipal"/>: a SendGram staff token is refused on Eventspaces' back office and the reverse.
+    /// </summary>
+    public const string EventspacesStaffPrincipal = "eventspaces_staff";
 
     /// <summary>Requires a valid token whose <c>principal_type</c> is <c>staff</c>.</summary>
     public const string StaffOnlyPolicy = "SendGram.StaffOnly";
@@ -57,6 +62,9 @@ public static class SendGramAuth
 
     /// <summary>Requires a valid token whose <c>principal_type</c> is <c>eventspaces_user</c>.</summary>
     public const string EventspacesUserOnlyPolicy = "SendGram.EventspacesUserOnly";
+
+    /// <summary>Requires a valid token whose <c>principal_type</c> is <c>eventspaces_staff</c>.</summary>
+    public const string EventspacesStaffOnlyPolicy = "SendGram.EventspacesStaffOnly";
     public const string ConfigurationSectionName = "Authorization";
 
     /// <summary>
@@ -170,7 +178,11 @@ public static class SendGramAuth
             .AddPolicy(EventspacesUserOnlyPolicy, policy => policy
                 .AddAuthenticationSchemes(BearerScheme)
                 .RequireAuthenticatedUser()
-                .RequireClaim(PrincipalTypeClaim, EventspacesUserPrincipal));
+                .RequireClaim(PrincipalTypeClaim, EventspacesUserPrincipal))
+            .AddPolicy(EventspacesStaffOnlyPolicy, policy => policy
+                .AddAuthenticationSchemes(BearerScheme)
+                .RequireAuthenticatedUser()
+                .RequireClaim(PrincipalTypeClaim, EventspacesStaffPrincipal));
 
         return services;
     }

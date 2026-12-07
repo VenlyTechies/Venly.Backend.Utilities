@@ -22,6 +22,14 @@ public interface IAuthClient
         string userId, string? deviceId, IReadOnlyList<string> roles, CancellationToken ct) =>
         Task.FromResult<TokenPair?>(null);
     /// <summary>
+    /// Mints a token pair for an Eventspaces back-office staff member the caller (Eventspaces IdentityService) has
+    /// already authenticated. <paramref name="roles"/> are role template codes, informational only: the gateway
+    /// resolves permissions per request.
+    /// </summary>
+    Task<TokenPair?> IssueEventspacesStaffTokensAsync(
+        string staffAccountId, IReadOnlyList<string> roles, CancellationToken ct) =>
+        Task.FromResult<TokenPair?>(null);
+    /// <summary>
     /// Redeems a refresh token (the standard <c>refresh_token</c> grant) for a new pair. AuthService rotates the
     /// refresh token on every use and revokes the whole chain when a redeemed one is replayed, so callers must
     /// redeem each refresh token once and keep the new one. Null when AuthService refuses it (expired, revoked,
