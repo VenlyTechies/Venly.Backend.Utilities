@@ -47,15 +47,16 @@ public class AuthClient(HttpClient http, IOptions<AuthClientOptions> options) : 
             ct);
 
     /// <summary>
-    /// The standard refresh grant. Not HMAC-signed: AuthService treats the refresh token itself as the credential
-    /// for this grant (and needs no client_id), so there is no assertion to sign.
+    /// The standard refresh grant. The refresh token is the credential, and it is also HMAC-signed: AuthService refuses
+    /// to renew an Eventspaces session unless the refresh comes, signed, from Eventspaces' IdentityService, which checks
+    /// the account is still active. A refresh posted straight to AuthService would skip that check.
     /// </summary>
     public Task<TokenPair?> RefreshTokensAsync(string refreshToken, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(refreshToken))
             return Task.FromResult<TokenPair?>(null);
         return PostAsync(
-            $"grant_type=refresh_token&refresh_token={Uri.EscapeDataString(refreshToken)}", ct, sign: false);
+            $"grant_type=refresh_token&refresh_token={Uri.EscapeDataString(refreshToken)}", ct);
     }
 
     private async Task<TokenPair?> PostAsync(string body, CancellationToken ct, bool sign = true)

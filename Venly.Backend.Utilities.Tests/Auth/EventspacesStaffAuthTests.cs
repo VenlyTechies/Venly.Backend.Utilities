@@ -86,4 +86,18 @@ public class EventspacesStaffAuthTests
             handler.Body);
         Assert.True(handler.Request!.Headers.Contains("X-Signature"));
     }
+
+    [Fact]
+    public async Task A_refresh_is_signed_so_AuthService_can_refuse_one_that_bypasses_the_owning_service()
+    {
+        var handler = new CapturingHandler();
+        var client = new AuthClient(
+            new HttpClient(handler) { BaseAddress = new Uri("http://auth") },
+            Options.Create(new AuthClientOptions { HmacSecret = "s" }));
+
+        await client.RefreshTokensAsync("r1", CancellationToken.None);
+
+        Assert.Equal("grant_type=refresh_token&refresh_token=r1", handler.Body);
+        Assert.True(handler.Request!.Headers.Contains("X-Signature"));
+    }
 }
